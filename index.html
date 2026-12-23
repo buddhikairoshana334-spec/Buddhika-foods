@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUDDHIKA FOODS - Banana Farm PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f0;color:#172b22;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#064e32,#12804c);color:white;padding:22px 15px}
+header h2{margin:0;font-size:22px}
+header p{margin:7px 0 0;font-size:13px}
+.container{max-width:950px;margin:auto;padding:12px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+button{border:0;border-radius:9px;padding:12px 8px;background:#087c49;color:white;font-weight:bold;cursor:pointer}
+nav button{background:white;color:#14633e;border:1px solid #d5e2d9;font-size:12px}
+nav button.active{background:#087c49;color:white}
+.page{display:none}
+.page.active{display:block}
+.card{background:white;border-radius:13px;padding:15px;margin-bottom:12px;box-shadow:0 2px 9px #0000000a}
+h3{margin:0 0 14px;color:#14633e;font-size:17px}
+h4{margin:12px 0 7px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#f0f8f3;padding:13px;border-radius:10px}
+.stat small{display:block;color:#567466;font-size:12px}
+.stat strong{display:block;font-size:19px;margin-top:7px;overflow-wrap:anywhere}
+input,select{width:100%;padding:12px;border:1px solid #ccd9d0;border-radius:8px;background:white;font-size:14px;margin:5px 0 12px}
+label{font-size:13px;font-weight:bold;color:#385c48}
+.full{width:100%}
+.green{background:#087c49}
+.red{background:#c63e3e}
+.blue{background:#245db1}
+.gray{background:#65736c}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+.row>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:500px}
+th,td{padding:10px 7px;border-bottom:1px solid #e5ece7;text-align:left}
+th{background:#e9f4ed;color:#175d3c}
+.tablewrap{overflow-x:auto}
+canvas{width:100%;height:270px;display:block}
+.muted{font-size:12px;color:#718078}
+.profit{color:#078348}
+.loss{color:#cf3434}
+.empty{text-align:center;padding:25px;color:#87938b}
+footer{text-align:center;padding:20px;font-size:12px;color:#718078}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🌱 BUDDHIKA FOODS</h2>
+<p>SMART CAVENDISH BANANA FARM PRO</p>
+<p>කෙසෙල් වගා ආදායම් හා වියදම් කළමනාකරණය</p>
+</header>
+
+<div class="container">
+<nav>
+<button class="active" onclick="showPage('home',this)">🏠 Dashboard</button>
+<button onclick="showPage('add',this)">➕ දත්ත ඇතුළත්</button>
+<button onclick="showPage('reports',this)">📊 වාර්තා</button>
+<button onclick="showPage('monthly',this)">📅 මාසික වාර්තා</button>
+<button onclick="showPage('records',this)">📋 සියලු දත්ත</button>
+<button onclick="showPage('backup',this)">💾 Backup</button>
+</nav>
+
+<!-- DASHBOARD -->
+<section id="home" class="page active">
+<div class="card">
+<h3>🌿 Farm Dashboard</h3>
+<div class="grid">
+<div class="stat"><small>මුළු ආදායම (රු.)</small><strong id="totalIncome">0</strong></div>
+<div class="stat"><small>මුළු වියදම (රු.)</small><strong id="totalExpense">0</strong></div>
+<div class="stat"><small>ශුද්ධ ලාභය / අලාභය (රු.)</small><strong id="netProfit">0</strong></div>
+<div class="stat"><small>මුළු අස්වැන්න (KG)</small><strong id="totalKg">0</strong></div>
+<div class="stat"><small>මුළු කැන් ගණන</small><strong id="totalBunch">0</strong></div>
+<div class="stat"><small>මුළු අස්වැන්න (MT)</small><strong id="totalTon">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h3>📅 මේ මාසයේ තත්ත්වය</h3>
+<div class="grid">
+<div class="stat"><small>මාසික ආදායම</small><strong id="monthIncome">0</strong></div>
+<div class="stat"><small>මාසික වියදම</small><strong id="monthExpense">0</strong></div>
+<div class="stat"><small>මාසික කිලෝ</small><strong id="monthKg">0</strong></div>
+<div class="stat"><small>මාසික කැන්</small><strong id="monthBunch">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h3>📈 වාර්ෂික ආදායම් සාරාංශය</h3>
+<label>වර්ෂය තෝරන්න</label>
+<select id="dashYear" onchange="updateDashboard()"></select>
+<div class="grid">
+<div class="stat"><small>වර්ෂයේ ආදායම</small><strong id="yearIncome">0</strong></div>
+<div class="stat"><small>වර්ෂයේ වියදම</small><strong id="yearExpense">0</strong></div>
+<div class="stat"><small>වර්ෂයේ කිලෝ</small><strong id="yearKg">0</strong></div>
+<div class="stat"><small>වර්ෂයේ කැන්</small><strong id="yearBunch">0</strong></div>
+</div>
+</div>
+</section>
+
+<!-- ADD DATA -->
+<section id="add" class="page">
+<div class="card">
+<h3>➕ නව දත්ත ඇතුළත් කරන්න</h3>
+
+<label>දිනය</label>
+<input type="date" id="date">
+
+<label>දත්ත වර්ගය</label>
+<select id="type" onchange="typeChanged()">
+<option value="income">ආදායම</option>
+<option value="expense">වියදම</option>
+<option value="harvest">අස්වැන්න පමණක්</option>
+</select>
+
+<label>විස්තරය</label>
+<input id="description" placeholder="උදා: කෙසෙල් විකිණීම / පොහොර">
+
+<label>මුදල (රු.)</label>
+<input type="number" id="amount" min="0" placeholder="මුදල">
+
+<label>අස්වැන්න කිලෝ ගණන (KG)</label>
+<input type="number" id="kg" min="0" step="0.01" placeholder="කිලෝ ප්‍රමාණය">
+
+<label>කැන් ගණන</label>
+<input type="number" id="bunch" min="0" step="1" placeholder="කැන් ගණන">
+
+<button class="green full" onclick="saveData()">💾 දත්ත Save කරන්න</button>
+<p class="muted">ආදායම, වියදම සහ අස්වැන්න වෙන වෙනම ඇතුළත් කළ හැකියි. අස්වැන්න පමණක් ඇතුළත් කරන විට මුදල අවශ්‍ය නැත.</p>
+</div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="page">
+<div class="card">
+<h3>📊 ප්‍රස්තාර වාර්තා</h3>
+<label>වාර්තාව තෝරන්න</label>
+<select id="metric" onchange="drawChart()">
+<option value="income">මාසික ආදායම (රු.)</option>
+<option value="expense">මාසික වියදම (රු.)</option>
+<option value="profit">මාසික ලාභය / අලාභය</option>
+<option value="kg">මාසික කිලෝ ප්‍රමාණය</option>
+<option value="bunch">මාසික කැන් ගණන</option>
+<option value="ton">මාසික මෙට්‍රික් ටොන්</option>
+</select>
+
+<label>ප්‍රස්තාර වර්ගය</label>
+<select id="chartType" onchange="drawChart()">
+<option value="bar">Bar Chart - තීරු ප්‍රස්තාරය</option>
+<option value="line">Line Chart - රේඛා ප්‍රස්තාරය</option>
+<option value="pie">Pie Chart - වෘත්ත ප්‍රස්තාරය</option>
+</select>
+
+<label>ප්‍රස්තාරයේ වර්ෂය</label>
+<select id="chartYear" onchange="drawChart()"></select>
+
+<div style="margin-top:12px">
+<canvas id="mainChart"></canvas>
+</div>
+<p class="muted">Pie Chart එකෙන් තෝරාගත් වර්ෂයේ මාසික බෙදීයාම පෙන්වයි.</p>
+</div>
+
+<div class="card">
+<h3>🔄 වර්ෂ දෙකක් සංසන්දනය</h3>
+<label>පළමු වර්ෂය</label>
+<select id="year1" onchange="drawCompare()"></select>
+<label>දෙවන වර්ෂය</label>
+<select id="year2" onchange="drawCompare()"></select>
+<label>සංසන්දනය කළ යුතු දත්තය</label>
+<select id="compareMetric" onchange="drawCompare()">
+<option value="income">ආදායම</option>
+<option value="expense">වියදම</option>
+<option value="profit">ලාභය</option>
+<option value="kg">කිලෝ ප්‍රමාණය</option>
+<option value="bunch">කැන් ගණන</option>
+<option value="ton">මෙට්‍රික් ටොන්</option>
+</select>
+<label>ප්‍රස්තාර වර්ගය</label>
+<select id="compareType" onchange="drawCompare()">
+<option value="bar">Bar Chart</option>
+<option value="line">Line Chart</option>
+</select>
+<canvas id="compareChart"></canvas>
+<p class="muted">උදාහරණය: 2025 ජනවාරි සහ 2026 ජනවාරි එකම ප්‍රස්තාරයෙන් සංසන්දනය කරන්න.</p>
+</div>
+</section>
+
+<!-- MONTHLY -->
+<section id="monthly" class="page">
+<div class="card">
+<h3>📅 මාසික වාර්තාව</h3>
+<label>වර්ෂය</label>
+<select id="tableYear" onchange="drawMonthlyTable()"></select>
+<div class="tablewrap">
+<table>
+<thead><tr>
+<th>මාසය</th><th>ආදායම</th><th>වියදම</th><th>ලාභය</th><th>KG</th><th>කැන්</th><th>MT</th>
+</tr></thead>
+<tbody id="monthlyBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- ALL RECORDS -->
+<section id="records" class="page">
+<div class="card">
+<h3>📋 සියලු ඇතුළත් කළ දත්ත</h3>
+<div class="tablewrap">
+<table>
+<thead><tr>
+<th>දිනය</th><th>වර්ගය</th><th>විස්තරය</th><th>මුදල</th><th>KG</th><th>කැන්</th><th>Action</th>
+</tr></thead>
+<tbody id="recordBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- BACKUP -->
+<section id="backup" class="page">
+<div class="card">
+<h3>💾 Excel Backup</h3>
+<p>සියලුම දත්ත Excel ගොනුවකට ලබාගන්න. Excel වලින් විවෘත කරගත හැකි ගොනුවක් සකස් වේ.</p>
+<button class="green full" onclick="exportExcel()">📊 Download Excel Backup</button>
+</div>
+<div class="card">
+<h3>📦 JSON Backup</h3>
+<p>සියලු දත්ත වෙනත් දුරකථනයකට ගෙනයාමට හෝ නැවත Restore කිරීමට.</p>
+<button class="blue full" onclick="exportJSON()">Download JSON Backup</button>
+<label>JSON Backup එක Restore කරන්න</label>
+<input type="file" id="restoreFile" accept=".json,application/json">
+<button class="gray full" onclick="restoreJSON()">Restore Data</button>
+</div>
+<div class="card">
+<h3>⚠️ දත්ත ආරක්ෂාව</h3>
+<p>මෙම App එකේ දත්ත දුරකථනයේ Browser LocalStorage තුළ සුරැකේ. Browser data clear කළහොත් දත්ත නැති විය හැකියි. ඒ නිසා නිතර Backup ලබාගන්න.</p>
+</div>
+</section>
+
+<footer>BUDDHIKA FOODS © 2026<br>SMART CAVENDISH BANANA FARM PRO</footer>
+</div>
+
+<script>
+const KEY="buddhika_cavendish_farm_pro_v1";
+let records=[];
+try{records=JSON.parse(localStorage.getItem(KEY)||"[]");}
+catch(e){records=[];}
+
+const months=["ජනවාරි","පෙබරවාරි","මාර්තු","අප්‍රේල්","මැයි","ජූනි","ජූලි","අගෝස්තු","සැප්තැම්බර්","ඔක්තෝබර්","නොවැම්බර්","දෙසැම්බර්"];
+
+const money=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
+const num=n=>Number(n||0);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function persist(){
+ localStorage.setItem(KEY,JSON.stringify(records));
+}
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ if(id==="reports"){drawChart();drawCompare();}
+ if(id==="monthly")drawMonthlyTable();
+ if(id==="records")drawRecords();
+ if(id==="home")updateDashboard();
+}
+
+function typeChanged(){
+ const t=document.getElementById("type").value;
+ document.getElementById("amount").disabled=(t==="harvest");
+ if(t==="harvest")document.getElementById("amount").value=0;
+}
+
+function saveData(){
+ const date=document.getElementById("date").value;
+ const type=document.getElementById("type").value;
+ const desc=document.getElementById("description").value.trim();
+ const amount=num(document.getElementById("amount").value);
+ const kg=num(document.getElementById("kg").value);
+ const bunch=num(document.getElementById("bunch").value);
+
+ if(!date){alert("දිනය ඇතුළත් කරන්න.");return;}
+ if(type==="income"&&amount<=0){alert("ආදායම් මුදල ඇතුළත් කරන්න.");return;}
+ if(type==="expense"&&amount<=0){alert("වියදම් මුදල ඇතුළත් කරන්න.");return;}
+ if(type==="harvest"&&kg<=0&&bunch<=0){alert("අස්වැන්න කිලෝ හෝ කැන් ගණන ඇතුළත් කරන්න.");return;}
+
+ records.push({
+ id:Date.now()+Math.random(),
+ date,type,desc:desc||"-",amount,kg,bunch
+ });
+ persist();
+ document.getElementById("description").value="";
+ document.getElementById("amount").value="";
+ document.getElementById("kg").value="";
+ document.getElementById("bunch").value="";
+ document.getElementById("type").value="income";
+ typeChanged();
+ refresh();
+ alert("දත්ත සාර්ථකව Save වුණා!");
+}
+
+function getMonthData(year,month){
+ const arr=records.filter(r=>{
+ const d=new Date(r.date+"T12:00:00");
+ return d.getFullYear()===Number(year)&&d.getMonth()===month;
+ });
+ let income=0,expense=0,kg=0,bunch=0;
+ arr.forEach(r=>{
+ if(r.type==="income")income+=num(r.amount);
+ if(r.type==="expense")expense+=num(r.amount);
+ kg+=num(r.kg);
+ bunch+=num(r.bunch);
+ });
+ return {income,expense,profit:income-expense,kg,bunch,ton:kg/1000};
+}
+
+function getYearData(year){
+ let total={income:0,expense:0,profit:0,kg:0,bunch:0,ton:0};
+ for(let m=0;m<12;m++){
+ const x=getMonthData(year,m);
+ Object.keys(total).forEach(k=>total[k]+=x[k]);
+ }
+ return total;
+}
+
+function years(){
+ const y=new Set([new Date().getFullYear()]);
+ records.forEach(r=>y.add(Number(r.date.slice(0,4))));
+ return [...y].sort((a,b)=>b-a);
+}
+
+function fillSelect(id,selected){
+ const el=document.getElementById(id);
+ if(!el)return;
+ const ys=years();
+ const old=el.value;
+ el.innerHTML=ys.map(y=>`<option value="${y}">${y}</option>`).join("");
+ el.value=ys.includes(Number(old))?old:(ys.includes(Number(selected))?selected:ys[0]);
+}
+
+function refresh(){
+ ["dashYear","chartYear","year1","year2","tableYear"].forEach(id=>fillSelect(id));
+ updateDashboard();
+ drawChart();
+ drawCompare();
+ drawMonthlyTable();
+ drawRecords();
+}
+
+function updateDashboard(){
+ const all=getYearData(new Date().getFullYear());
+ const total={income:0,expense:0,kg:0,bunch:0};
+ records.forEach(r=>{
+ if(r.type==="income")total.income+=num(r.amount);
+ if(r.type==="expense")total.expense+=num(r.amount);
+ total.kg+=num(r.kg);
+ total.bunch+=num(r.bunch);
+ });
+ document.getElementById("totalIncome").textContent=money(total.income);
+ document.getElementById("totalExpense").textContent=money(total.expense);
+ const net=total.income-total.expense;
+ const np=document.getElementById("netProfit");
+ np.textContent=money(net);
+ np.className=net>=0?"profit":"loss";
+ document.getElementById("totalKg").textContent=money(total.kg);
+ document.getElementById("totalBunch").textContent=money(total.bunch);
+ document.getElementById("totalTon").textContent=money(total.kg/1000);
+
+ const now=new Date();
+ const mo=getMonthData(now.getFullYear(),now.getMonth());
+ document.getElementById("monthIncome").textContent=money(mo.income);
+ document.getElementById("monthExpense").textContent=money(mo.expense);
+ document.getElementById("monthKg").textContent=money(mo.kg);
+ document.getElementById("monthBunch").textContent=money(mo.bunch);
+
+ const y=document.getElementById("dashYear").value||now.getFullYear();
+ const yd=getYearData(y);
+ document.getElementById("yearIncome").textContent=money(yd.income);
+ document.getElementById("yearExpense").textContent=money(yd.expense);
+ document.getElementById("yearKg").textContent=money(yd.kg);
+ document.getElementById("yearBunch").textContent=money(yd.bunch);
+}
+
+function metricValues(year,metric){
+ return months.map((_,m)=>getMonthData(year,m)[metric]);
+}
+
+function drawGraph(canvasId,series,labels,type){
+ const canvas=document.getElementById(canvasId);
+ if(!canvas)return;
+ const w=canvas.clientWidth||320,h=270,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ const ctx=canvas.getContext("2d");
+ ctx.scale(dpr,dpr);
+ ctx.clearRect(0,0,w,h);
+
+ const colors=["#0c9859","#ed9b28","#3978d4"];
+ const pad={l:48,r:12,t:22,b:45};
+ const cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+
+ const max=Math.max(1,...series.flatMap(s=>s.values.map(v=>Math.max(0,v))));
+ const min=Math.min(0,...series.flatMap(s=>s.values));
+ const range=max-min||1;
+
+ ctx.font="10px Arial";
+ ctx.textAlign="right";
+ for(let i=0;i<=4;i++){
+ const y=pad.t+ch*i/4;
+ ctx.strokeStyle="#e4ebe6";ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+ const v=max-range*i/4;
+ ctx.fillStyle="#62746a";
+ ctx.fillText(formatValue(v),pad.l-6,y+3);
+ }
+ const xAt=i=>pad.l+(i+.5)*cw/12;
+ const yAt=v=>pad.t+ch-(v-min)/range*ch;
+
+ if(type==="pie"){
+ const vals=series[0].values.map(v=>Math.max(0,v));
+ const total=vals.reduce((a,b)=>a+b,0);
+ if(total===0){
+ ctx.fillStyle="#65736c";ctx.textAlign="center";ctx.fillText("දත්ත නොමැත",w/2,h/2);return;
+ }
+ let angle=-Math.PI/2;
+ const cx=w/2,cy=h/2,r=Math.min(cw,ch)*.39;
+ vals.forEach((v,i)=>{
+ const next=angle+v/total*Math.PI*2;
+ ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,next);ctx.closePath();
+ ctx.fillStyle=`hsl(${i*30+120},60%,${42+i%3*8}%)`;ctx.fill();
+ angle=next;
+ });
+ ctx.font="10px Arial";ctx.textAlign="left";
+ vals.forEach((v,i)=>{
+ const x=12+(i%3)*(w/3),y=h-25+Math.floor(i/3)*12;
+ ctx.fillStyle=`hsl(${i*30+120},60%,42%)`;
+ ctx.fillRect(x,y-8,8,8);
+ ctx.fillStyle="#34483c";
+ ctx.fillText(months[i],x+11,y);
+ });
+ return;
+ }
+
+ series.forEach((s,si)=>{
+ const color=colors[si%colors.length];
+ if(type==="bar"){
+ const group=cw/12;
+ const bw=Math.min(22,group/(series.length+0.5));
+ s.values.forEach((v,i)=>{
+ const x=xAt(i)+(si-(series.length-1)/2)*bw;
+ const y=yAt(v);
+ ctx.fillStyle=color;
+ ctx.fillRect(x-bw*.4,Math.min(y,yAt(0)),bw*.8,Math.max(1,Math.abs(yAt(v)-yAt(0))));
+ });
+ }else{
+ ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();
+ s.values.forEach((v,i)=>{
+ if(i===0)ctx.moveTo(xAt(i),yAt(v));else ctx.lineTo(xAt(i),yAt(v));
+ });
+ ctx.stroke();
+ s.values.forEach((v,i)=>{
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(xAt(i),yAt(v),3,0,Math.PI*2);ctx.fill();
+ });
+ }
+ });
+
+ ctx.font="9px Arial";ctx.textAlign="center";ctx.fillStyle="#52665a";
+ months.forEach((m,i)=>ctx.fillText(m.slice(0,3),xAt(i),h-17));
+
+ if(series.length>1){
+ ctx.textAlign="left";ctx.font="11px Arial";
+ series.forEach((s,i)=>{
+ ctx.fillStyle=colors[i%colors.length];
+ ctx.fillRect(pad.l+i*95,pad.t-12,10,8);
+ ctx.fillStyle="#34483c";
+ ctx.fillText(s.label,pad.l+14+i*95,pad.t-5);
+ });
+ }
+}
+
+function formatValue(v){
+ const a=Math.abs(v);
+ if(a>=1000000)return (v/1000000).toFixed(1)+"M";
+ if(a>=1000)return (v/1000).toFixed(1)+"k";
+ return Number(v.toFixed(1)).toString();
+}
+
+function drawChart(){
+ const year=document.getElementById("chartYear").value;
+ const metric=document.getElementById("metric").value;
+ const type=document.getElementById("chartType").value;
+ if(!year)return;
+ drawGraph("mainChart",[{label:year,values:metricValues(year,metric)}],months,type);
+}
+
+function drawCompare(){
+ const y1=document.getElementById("year1").value;
+ const y2=document.getElementById("year2").value;
+ if(!y1||!y2)return;
+ const metric=document.getElementById("compareMetric").value;
+ const type=document.getElementById("compareType").value;
+ drawGraph("compareChart",[
+ {label:y1,values:metricValues(y1,metric)},
+ {label:y2,values:metricValues(y2,metric)}
+ ],months,type);
+}
+
+function drawMonthlyTable(){
+ const y=document.getElementById("tableYear").value;
+ if(!y)return;
+ let html="";
+ for(let m=0;m<12;m++){
+ const d=getMonthData(y,m);
+ html+=`<tr>
+ <td>${months[m]}</td>
+ <td>${money(d.income)}</td>
+ <td>${money(d.expense)}</td>
+ <td>${money(d.profit)}</td>
+ <td>${money(d.kg)}</td>
+ <td>${money(d.bunch)}</td>
+ <td>${money(d.ton)}</td>
+ </tr>`;
+ }
+ const d=getYearData(y);
+ html+=`<tr style="font-weight:bold;background:#eaf5ed">
+ <td>මුළු එකතුව</td><td>${money(d.income)}</td>
+ <td>${money(d.expense)}</td><td>${money(d.profit)}</td>
+ <td>${money(d.kg)}</td><td>${money(d.bunch)}</td><td>${money(d.ton)}</td>
+ </tr>`;
+ document.getElementById("monthlyBody").innerHTML=html;
+}
+
+function drawRecords(){
+ const body=document.getElementById("recordBody");
+ if(!body)return;
+ const sorted=[...records].sort((a,b)=>b.date.localeCompare(a.date));
+ if(!sorted.length){body.innerHTML='<tr><td colspan="7" class="empty">තවම දත්ත ඇතුළත් කර නැත.</td></tr>';return;}
+ body.innerHTML=sorted.map(r=>`<tr>
+ <td>${esc(r.date)}</td>
+ <td>${r.type==="income"?"ආදායම":r.type==="expense"?"වියදම":"අස්වැන්න"}</td>
+ <td>${esc(r.desc)}</td><td>${money(r.amount)}</td>
+ <td>${money(r.kg)}</td><td>${money(r.bunch)}</td>
+ <td><button class="red" onclick="deleteRecord('${r.id}')">මකන්න</button></td>
+ </tr>`).join("");
+}
+
+function deleteRecord(id){
+ if(!confirm("මෙම දත්ත මකා දමන්නද?"))return;
+ records=records.filter(r=>String(r.id)!==String(id));
+ persist();refresh();
+}
+
+function downloadFile(content,name,mime){
+ const blob=new Blob([content],{type:mime});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function exportJSON(){
+ downloadFile(JSON.stringify(records,null,2),
+ "BUDDHIKA_BANANA_BACKUP.json","application/json");
+}
+
+function restoreJSON(){
+ const file=document.getElementById("restoreFile").files[0];
+ if(!file){alert("Backup file එක තෝරන්න.");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const data=JSON.parse(reader.result);
+ if(!Array.isArray(data))throw Error("Invalid");
+ if(!confirm("දැනට ඇති දත්ත වෙනුවට Backup දත්ත ඇතුළත් කරන්නද?"))return;
+ records=data;persist();refresh();
+ alert("Backup Restore සාර්ථකයි!");
+ }catch(e){alert("වැරදි JSON Backup ගොනුවක්.");}
+ };
+ reader.readAsText(file);
+}
+
+function xmlCell(value,type="String"){
+ let v=String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+ return `<Cell><Data ss:Type="${type}">${v}</Data></Cell>`;
+}
+function excelRow(values){
+ return "<Row>"+values.map(v=>xmlCell(v,typeof v==="number"?"Number":"String")).join("")+"</Row>";
+}
+
+function exportExcel(){
+ const headers=["මාසය","ආදායම (රු.)","වියදම (රු.)","ලාභය (රු.)","KG","කැන්","Metric Ton"];
+ let summary=excelRow(headers);
+ years().sort((a,b)=>a-b).forEach(y=>{
+ for(let m=0;m<12;m++){
+ const d=getMonthData(y,m);
+ summary+=excelRow([y+" "+months[m],d.income,d.expense,d.profit,d.kg,d.bunch,d.ton]);
+ }
+ const d=getYearData(y);
+ summary+=excelRow([y+" මුළු එකතුව",d.income,d.expense,d.profit,d.kg,d.bunch,d.ton]);
+ });
+ let detail=excelRow(["දිනය","වර්ගය","විස්තරය","මුදල","KG","කැන්"]);
+ records.forEach(r=>{
+ detail+=excelRow([r.date,r.type==="income"?"ආදායම":r.type==="expense"?"වියදම":"අස්වැන්න",r.desc,num(r.amount),num(r.kg),num(r.bunch)]);
+ });
+ const xml=`<?xml version="1.0"?>
+ <?mso-application progid="Excel.Sheet"?>
+ <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Worksheet ss:Name="මාසික වාර්තා"><Table>${summary}</Table></Worksheet>
+ <Worksheet ss:Name="සියලු දත්ත"><Table>${detail}</Table></Worksheet>
+ </Workbook>`;
+ downloadFile(xml,"BUDDHIKA_BANANA_FARM_REPORT.xls","application/vnd.ms-excel");
+}
+
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
+typeChanged();
+refresh();
+window.addEventListener("resize",()=>{
+ if(document.getElementById("reports").classList.contains("active")){
+ drawChart();drawCompare();
+ }
+});
+</script>
+</body>
+</html>
